@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Job Hunter — by Muralidharan J</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Syne', sans-serif;
+      color: #fff;
+      padding: 20px;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1a1a2e; }
+    ::-webkit-scrollbar-thumb { background: #6c5ce7; border-radius: 3px; }
+
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .card { animation: slideUp 0.4s ease forwards; }
+    .fade-in { animation: fadeIn 0.3s ease forwards; }
+
+    /* Header */
+    #header { text-align: center; margin-bottom: 40px; padding-top: 20px; }
+    #header .label {
+      font-size: 13px; letter-spacing: 4px; color: #a855f7;
+      margin-bottom: 8px; font-family: 'DM Mono', monospace;
+    }
+    #header h1 {
+      font-size: clamp(28px, 5vw, 52px); font-weight: 800; line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, #a855f7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #header p { color: rgba(255,255,255,0.5); margin-top: 12px; font-size: 15px; }
+
+    /* Stages */
+    .stage { display: none; }
+    .stage.active { display: block; }
+
+    /* Upload */
+    #upload-stage { max-width: 600px; margin: 0 auto; }
+    .drop-zone {
+      background: rgba(255,255,255,0.03);
+      border: 2px dashed rgba(108,92,231,0.5);
+      border-radius: 20px; padding: 60px 40px;
+      text-align: center; cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #6c5ce7;
+      background: rgba(108,92,231,0.1);
+    }
+    .drop-zone .icon { font-size: 56px; margin-bottom: 16px; }
+    .drop-zone h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .drop-zone .hint { color: rgba(255,255,255,0.4); font-size: 14px; margin-bottom: 24px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6c5ce7, #a855f7);
+      border: none; color: white; cursor: pointer;
+      padding: 14px 32px; border-radius: 12px;
+      font-size: 15px; font-weight: 600; font-family: 'Syne', sans-serif;
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108,92,231,0.4); }
+
+    .error-box {
+      margin-top: 16px; padding: 14px;
+      background: rgba(255,71,87,0.15);
+      border: 1px solid rgba(255,71,87,0.3);
+      border-radius: 10px; color: #ff6b81;
+      font-size: 14px; text-align: center;
+    }
+    .portal-preview {
+      margin-top: 24px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .portal-preview-item {
+      background: rgba(255,255,255,0.05); border-radius: 10px;
+      padding: 10px; text-align: center;
+      font-size: 11px; color: rgba(255,255,255,0.5);
+    }
+    .portal-preview-item .emoji { font-size: 20px; display: block; margin-bottom: 4px; }
+    .more-label { text-align: center; margin-top: 8px; font-size: 12px; color: rgba(255,255,255,0.3); }
+
+    /* Parsing */
+    #parsing-stage { max-width: 480px; margin: 0 auto; text-align: center; }
+    .parsing-box {
+      background: rgba(255,255,255,0.04);
+      border-radius: 20px; padding: 60px 40px;
+    }
+    .spinner {
+      width: 64px; height: 64px;
+      border: 4px solid rgba(168,85,247,0.3);
+      border-top-color: #a855f7;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 32px;
+    }
+    .parsing-box h2 { font-size: 20px; font-weight: 700; margin-bottom: 32px; }
+    .steps { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+    .step { display: flex; align-items: center; gap: 12px; opacity: 0.3; transition: all 0.3s ease; }
+    .step.active, .step.done { opacity: 1; }
+    .step-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; flex-shrink: 0;
+    }
+    .step.done .step-dot { background: #6c5ce7; }
+    .step.active .step-dot { background: rgba(108,92,231,0.4); border: 2px solid #6c5ce7; }
+    .step span { font-size: 14px; color: rgba(255,255,255,0.4); }
+    .step.active span, .step.done span { color: #fff; }
+
+    /* Results */
+    #results-stage { max-width: 900px; margin: 0 auto; }
+
+    .profile-card {
+      background: linear-gradient(135deg, rgba(108,92,231,0.2), rgba(168,85,247,0.1));
+      border: 1px solid rgba(108,92,231,0.3);
+      border-radius: 20px; padding: 28px; margin-bottom: 20px;
+    }
+    .profile-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+    .profile-label { font-size: 11px; letter-spacing: 3px; color: #a855f7; margin-bottom: 6px; font-family: 'DM Mono', monospace; }
+    .profile-name { font-size: 24px; font-weight: 800; }
+    .profile-meta { color: rgba(255,255,255,0.6); font-size: 15px; margin-top: 4px; }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.6); padding: 8px 16px;
+      border-radius: 8px; cursor: pointer;
+      font-size: 13px; font-family: 'Syne', sans-serif;
+      transition: background 0.2s;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+    .skills-row { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      background: rgba(108,92,231,0.2);
+      border: 1px solid rgba(108,92,231,0.4);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 12px; font-family: 'DM Mono', monospace;
+    }
+
+    .search-grid {
+      margin-top: 20px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    @media (max-width: 500px) { .search-grid { grid-template-columns: 1fr; } }
+    .field-label {
+      font-size: 11px; color: rgba(255,255,255,0.4);
+      letter-spacing: 2px; font-family: 'DM Mono', monospace;
+      display: block; margin-bottom: 6px;
+    }
+    .text-input {
+      width: 100%; background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 10px 14px;
+      color: #fff; font-size: 14px;
+      outline: none; font-family: 'Syne', sans-serif;
+      transition: border-color 0.2s;
+    }
+    .text-input:focus { border-color: #6c5ce7; }
+    .text-input::placeholder { color: rgba(255,255,255,0.3); }
+
+    .roles-section { margin-top: 16px; }
+    .section-label { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px; font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+    .roles-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .role-btn {
+      background: rgba(168,85,247,0.15); border: 1px solid rgba(168,85,247,0.4);
+      color: #d8b4fe; border-radius: 20px; padding: 6px 14px;
+      cursor: pointer; font-size: 13px; font-family: 'Syne', sans-serif;
+      transition: all 0.2s;
+    }
+    .role-btn:hover { background: rgba(168,85,247,0.3); }
+
+    .open-all-row {
+      display: flex; gap: 12px; margin-bottom: 20px;
+      align-items: center; flex-wrap: wrap;
+    }
+    .btn-open-all {
+      background: linear-gradient(135deg, #6c5ce7, #a855f7);
+      border: none; color: white; cursor: pointer;
+      padding: 16px 32px; border-radius: 14px;
+      font-size: 16px; font-weight: 700; font-family: 'Syne', sans-serif;
+      flex: 1; min-width: 200px; transition: all 0.2s ease;
+    }
+    .btn-open-all:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108,92,231,0.4); }
+    .open-all-hint { font-size: 13px; color: rgba(255,255,255,0.4); }
+
+    .portals-header { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px; font-family: 'DM Mono', monospace; margin-bottom: 12px; }
+    .portals-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px; margin-bottom: 20px;
+    }
+    .portal-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px;
+      cursor: pointer; transition: all 0.2s ease;
+      opacity: 0.5;
+    }
+    .portal-card.active {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(108,92,231,0.5);
+      opacity: 1;
+    }
+    .portal-card:hover { transform: translateY(-3px) scale(1.02); }
+    .portal-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .portal-top .emoji { font-size: 20px; }
+    .portal-name { font-weight: 700; font-size: 14px; }
+    .portal-check { margin-left: auto; color: #a855f7; font-size: 16px; }
+    .portal-desc { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+    .portal-link {
+      font-size: 11px; color: #a855f7; text-decoration: none;
+      font-family: 'DM Mono', monospace;
+    }
+    .portal-link:hover { text-decoration: underline; }
+
+    .highlights-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 20px;
+    }
+    .highlights-box ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    .highlights-box li { font-size: 14px; color: rgba(255,255,255,0.7); }
+
+    /* Footer */
+    #footer {
+      text-align: center; margin-top: 60px; padding: 32px 20px;
+      border-top: 1px solid rgba(108,92,231,0.2);
+      font-family: 'DM Mono', monospace;
+    }
+    #footer .footer-inner {
+      display: inline-flex; align-items: center; gap: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(108,92,231,0.25);
+      border-radius: 50px; padding: 12px 28px;
+      margin-bottom: 12px;
+    }
+    #footer .divider { color: rgba(255,255,255,0.15); font-size: 14px; }
+    #footer .built-by { font-size: 12px; color: rgba(255,255,255,0.45); letter-spacing: 1px; }
+    #footer .built-by span { color: #d8b4fe; font-weight: 600; letter-spacing: 0.5px; }
+    #footer .powered { font-size: 11px; color: rgba(255,255,255,0.18); letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="label">🇮🇳 INDIA JOB HUNTER</div>
+    <h1>Upload Resume.<br>Find Jobs Everywhere.</h1>
+    <p>AI parses your resume → searches 12 Indian job portals simultaneously</p>
+  </div>
+
+
+  <!-- SUMMARY BANNER -->
+  <div style="max-width:860px;margin:0 auto 36px;background:linear-gradient(135deg,rgba(108,92,231,0.15),rgba(168,85,247,0.08));border:1px solid rgba(108,92,231,0.3);border-radius:20px;padding:28px 32px;">
+    <div style="font-size:11px;letter-spacing:3px;color:#a855f7;font-family:'DM Mono',monospace;margin-bottom:10px;">WHAT THIS TOOL DOES</div>
+    <p style="font-size:15px;color:rgba(255,255,255,0.85);line-height:1.7;margin-bottom:20px;">
+      <strong style="color:#fff;">India Job Hunter</strong> is an AI-powered resume scanner that instantly matches your profile to live job opportunities across all major Indian job portals — in one click. Upload your resume and Claude AI extracts your skills, experience, and best-fit roles, then fires off targeted searches on <strong style="color:#d8b4fe;">Naukri, LinkedIn, Indeed, Monster, Shine, TimesJobs, Freshersworld, Internshala, Glassdoor, Hirist, Instahyre, and Cutshort</strong> simultaneously.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span style="font-size:22px;flex-shrink:0;">📤</span>
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Upload Any Format</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);">PDF, Word (.doc/.docx), or image of your resume</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span style="font-size:22px;flex-shrink:0;">🤖</span>
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">AI Profile Extraction</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);">Claude reads your skills, roles &amp; experience automatically</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span style="font-size:22px;flex-shrink:0;">🚀</span>
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">12 Portals at Once</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);">Opens all job sites with your query in separate tabs instantly</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <span style="font-size:22px;flex-shrink:0;">🎯</span>
+        <div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:3px;">Fully Customisable</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);">Edit query, location &amp; toggle portals before searching</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- UPLOAD STAGE -->
+  <div id="upload-stage" class="stage active card">
+    <div class="drop-zone" id="dropZone">
+      <div class="icon">📄</div>
+      <h2>Drop your resume here</h2>
+      <p class="hint">PDF, Word (.doc/.docx), PNG, JPG, or WEBP &bull; Max 10MB</p>
+      <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+      <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg,image/webp" style="display:none" />
+    </div>
+    <div class="error-box" id="errorBox" style="display:none"></div>
+    <div class="portal-preview" id="portalPreview"></div>
+    <div class="more-label">+4 more portals covered</div>
+  </div>
+
+  <!-- PARSING STAGE -->
+  <div id="parsing-stage" class="stage">
+    <div class="parsing-box">
+      <div class="spinner"></div>
+      <h2>Analyzing Resume...</h2>
+      <div class="steps" id="stepsContainer"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS STAGE -->
+  <div id="results-stage" class="stage">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div>
+          <div class="profile-label">PROFILE DETECTED</div>
+          <div class="profile-name" id="profileName"></div>
+          <div class="profile-meta" id="profileMeta"></div>
+        </div>
+        <button class="btn-secondary" onclick="resetApp()">← New Resume</button>
+      </div>
+      <div class="skills-row" id="skillsRow"></div>
+      <div class="search-grid">
+        <div>
+          <label class="field-label">SEARCH QUERY</label>
+          <input type="text" class="text-input" id="searchQuery" />
+        </div>
+        <div>
+          <label class="field-label">PREFERRED LOCATION</label>
+          <input type="text" class="text-input" id="locationInput" placeholder="e.g. Bangalore, Mumbai, Remote" />
+        </div>
+      </div>
+      <div class="roles-section">
+        <div class="section-label">SUGGESTED ROLES TO APPLY</div>
+        <div class="roles-row" id="rolesRow"></div>
+      </div>
+    </div>
+
+    <div class="open-all-row">
+      <button class="btn-open-all" id="openAllBtn" onclick="openAll()">🚀 Open Portals Simultaneously</button>
+      <div class="open-all-hint">Opens each portal in a new tab, 300ms apart</div>
+    </div>
+
+    <div class="portals-header">SELECT PORTALS — CLICK TO TOGGLE</div>
+    <div class="portals-grid" id="portalsGrid"></div>
+
+    <div class="highlights-box" id="highlightsBox" style="display:none">
+      <div class="section-label">KEY HIGHLIGHTS FROM YOUR RESUME</div>
+      <ul id="highlightsList"></ul>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div id="footer">
+    <div class="footer-inner">
+      <span class="built-by">Designed &amp; Developed by <span>Muralidharan J</span></span>
+      <span class="divider">|</span>
+      <span class="built-by">Crafted with Passion &amp; Precision</span>
+    </div>
+    <div class="powered">POWERED BY CLAUDE AI &nbsp;·&nbsp; 12 INDIAN JOB PORTALS &nbsp;·&nbsp; © 2025</div>
+  </div>
+
+  <script>
+    const JOB_PORTALS = [
+      { name: "Naukri", icon: "🔵", description: "India's #1 job portal",
+        buildUrl: (q, loc, exp) => `https://www.naukri.com/${q.toLowerCase().replace(/\s+/g,"-")}-jobs${loc?`-in-${loc.toLowerCase().replace(/\s+/g,"-")}`:``}?experience=${exp||0}` },
+      { name: "LinkedIn", icon: "💼", description: "Professional network",
+        buildUrl: (q, loc) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}&location=${encodeURIComponent(loc||"India")}&f_TPR=r604800` },
+      { name: "Indeed India", icon: "🔍", description: "Global reach, India focus",
+        buildUrl: (q, loc) => `https://in.indeed.com/jobs?q=${encodeURIComponent(q)}&l=${encodeURIComponent(loc||"India")}` },
+      { name: "Monster India", icon: "👾", description: "Diverse opportunities",
+        buildUrl: (q, loc) => `https://www.monsterindia.com/srp/results?query=${encodeURIComponent(q)}&locations=${encodeURIComponent(loc||"")}` },
+      { name: "Shine.com", icon: "✨", description: "HT Media backed portal",
+        buildUrl: (q, loc) => `https://www.shine.com/job-search/${q.toLowerCase().replace(/\s+/g,"-")}-jobs${loc?`-in-${loc.toLowerCase().replace(/\s+/g,"-")}`:``}` },
+      { name: "TimesJobs", icon: "⏰", description: "Times of India group",
+        buildUrl: (q, loc) => `https://www.timesjobs.com/candidate/job-search.html?searchType=personalizedSearch&from=submit&txtKeywords=${encodeURIComponent(q)}&txtLocation=${encodeURIComponent(loc||"")}` },
+      { name: "Freshersworld", icon: "🌱", description: "Freshers & entry-level",
+        buildUrl: (q) => `https://www.freshersworld.com/jobs/jobsearch/${encodeURIComponent(q)}` },
+      { name: "Internshala", icon: "🎓", description: "Jobs + Internships",
+        buildUrl: (q) => `https://internshala.com/jobs/${q.toLowerCase().replace(/\s+/g,"-")}-jobs` },
+      { name: "Glassdoor", icon: "🔮", description: "With company reviews",
+        buildUrl: (q) => `https://www.glassdoor.co.in/Job/india-${q.toLowerCase().replace(/\s+/g,"-")}-jobs-SRCH_IL.0,5_IN115_KO6,${6+q.length}.htm` },
+      { name: "Hirist", icon: "💻", description: "Top tech roles",
+        buildUrl: (q, loc) => `https://www.hirist.tech/search?query=${encodeURIComponent(q)}&location=${encodeURIComponent(loc||"India")}` },
+      { name: "Instahyre", icon: "⚡", description: "AI-matched hiring",
+        buildUrl: (q) => `https://www.instahyre.com/search-jobs/?q=${encodeURIComponent(q)}` },
+      { name: "Cutshort", icon: "🎯", description: "Startup & tech jobs",
+        buildUrl: (q) => `https://cutshort.io/jobs?q=${encodeURIComponent(q)}` },
+    ];
+
+    const LOADING_STEPS = [
+      "Parsing your resume...",
+      "Extracting skills & experience...",
+      "Identifying best-fit roles...",
+      "Building job search queries...",
+      "Preparing portal links...",
+    ];
+
+    let profile = null;
+    let selectedPortals = new Set(JOB_PORTALS.map(p => p.name));
+    let stepInterval = null;
+    let currentStep = 0;
+
+    // --- Init portal preview ---
+    const previewEl = document.getElementById('portalPreview');
+    JOB_PORTALS.slice(0, 8).forEach(p => {
+      previewEl.innerHTML += `<div class="portal-preview-item"><span class="emoji">${p.icon}</span>${p.name}</div>`;
+    });
+
+    // --- Init loading steps ---
+    const stepsEl = document.getElementById('stepsContainer');
+    LOADING_STEPS.forEach((s, i) => {
+      stepsEl.innerHTML += `<div class="step" id="step-${i}"><div class="step-dot" id="dot-${i}"></div><span>${s}</span></div>`;
+    });
+
+    // --- Drag & Drop ---
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault(); dropZone.classList.remove('drag-over');
+      handleFile(e.dataTransfer.files[0]);
+    });
+    document.getElementById('fileInput').addEventListener('change', e => handleFile(e.target.files[0]));
+
+    function showStage(name) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById(name + '-stage').classList.add('active', 'card');
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('errorBox');
+      box.textContent = '⚠️ ' + msg;
+      box.style.display = 'block';
+    }
+    function hideError() { document.getElementById('errorBox').style.display = 'none'; }
+
+    function advanceStep(n) {
+      for (let i = 0; i < LOADING_STEPS.length; i++) {
+        const el = document.getElementById('step-' + i);
+        const dot = document.getElementById('dot-' + i);
+        el.classList.remove('active', 'done');
+        if (i < n) { el.classList.add('done'); dot.textContent = '✓'; }
+        else if (i === n) { el.classList.add('active'); dot.textContent = '⟳'; }
+        else { dot.textContent = ''; }
+      }
+    }
+
+    function startLoadingAnimation() {
+      currentStep = 0;
+      advanceStep(0);
+      stepInterval = setInterval(() => {
+        currentStep++;
+        if (currentStep >= LOADING_STEPS.length) { clearInterval(stepInterval); return; }
+        advanceStep(currentStep);
+      }, 900);
+    }
+
+    function stopLoadingAnimation() {
+      clearInterval(stepInterval);
+      advanceStep(LOADING_STEPS.length); // mark all done
+    }
+
+    // --- File Handling ---
+    function handleFile(file) {
+      if (!file) return;
+      hideError();
+      const name = file.name || '';
+      const t = file.type || '';
+      const isWord = name.endsWith('.doc') || name.endsWith('.docx')
+        || t === 'application/msword'
+        || t === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      const isDoc = t === 'application/pdf' || t.startsWith('image/')
+        || name.endsWith('.pdf') || name.endsWith('.png')
+        || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.webp');
+
+      if (!isDoc && !isWord) {
+        showError('Please upload a PDF, Word (.doc/.docx), or image (PNG, JPG, WEBP) file.');
+        return;
+      }
+
+      showStage('parsing');
+      startLoadingAnimation();
+
+      if (isWord) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const result = await mammoth.extractRawText({ arrayBuffer: e.target.result });
+            const text = result.value;
+            if (!text || text.trim().length < 50) {
+              stopLoadingAnimation();
+              showStage('upload');
+              showError('Could not extract text from Word file. Please try saving as PDF.');
+              return;
+            }
+            await parseWithClaudeText(text);
+          } catch (err) {
+            stopLoadingAnimation();
+            showStage('upload');
+            showError('Failed to read Word document. Please try a PDF instead.');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const mediaType = t || (name.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+          const base64 = e.target.result.split(',')[1];
+          await parseWithClaude(base64, mediaType);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    const PARSE_PROMPT = `You are a professional resume parser. Analyze this resume and extract information in valid JSON only. No markdown, no explanation, just pure JSON.
+
+Return this exact structure:
+{
+  "name": "candidate name or 'Professional'",
+  "currentRole": "most recent or current job title",
+  "yearsOfExperience": number (0 if fresher),
+  "topSkills": ["skill1", "skill2", "skill3", "skill4", "skill5"],
+  "targetRoles": ["role1", "role2", "role3"],
+  "primarySearchQuery": "the single best 2-4 word job search query",
+  "industries": ["industry1", "industry2"],
+  "educationLevel": "highest degree",
+  "keyAchievements": ["achievement1", "achievement2"],
+  "suggestedLocations": ["city1", "city2"]
+}
+
+Be specific and accurate. For targetRoles, suggest 3 realistic job titles they should apply for.`;
+
+    async function parseWithClaude(base64Data, mediaType) {
+      try {
+        const resp = await fetch('/api/proxy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{
+              role: 'user',
+              content: [
+                { type: 'document', source: { type: 'base64', media_type: mediaType, data: base64Data } },
+                { type: 'text', text: PARSE_PROMPT }
+              ]
+            }]
+          })
+        });
+        stopLoadingAnimation();
+        const data = await resp.json();
+        const raw = data.content?.[0]?.text || '';
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+        setTimeout(() => renderResults(parsed), 400);
+      } catch (e) {
+        stopLoadingAnimation();
+        showStage('upload');
+        showError('Failed to parse resume. Please try again.');
+      }
+    }
+
+    async function parseWithClaudeText(resumeText) {
+      try {
+        const resp = await fetch('/api/proxy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{
+              role: 'user',
+              content: PARSE_PROMPT + '\n\nResume text:\n' + resumeText
+            }]
+          })
+        });
+        stopLoadingAnimation();
+        const data = await resp.json();
+        const raw = data.content?.[0]?.text || '';
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+        setTimeout(() => renderResults(parsed), 400);
+      } catch (e) {
+        stopLoadingAnimation();
+        showStage('upload');
+        showError('Failed to parse Word document. Please try a PDF instead.');
+      }
+    }
+
+    // --- Render Results ---
+    function renderResults(p) {
+      profile = p;
+      selectedPortals = new Set(JOB_PORTALS.map(x => x.name));
+
+      document.getElementById('profileName').textContent = p.name;
+      document.getElementById('profileMeta').textContent =
+        `${p.currentRole} · ${p.yearsOfExperience === 0 ? 'Fresher' : p.yearsOfExperience + ' yrs exp'} · ${p.educationLevel}`;
+
+      const sq = document.getElementById('searchQuery');
+      sq.value = p.primarySearchQuery || '';
+      sq.addEventListener('input', updatePortalLinks);
+
+      const li = document.getElementById('locationInput');
+      li.value = p.suggestedLocations?.[0] || '';
+      li.addEventListener('input', updatePortalLinks);
+
+      // Skills
+      const skillsRow = document.getElementById('skillsRow');
+      skillsRow.innerHTML = (p.topSkills || []).map(s => `<span class="tag">${s}</span>`).join('');
+
+      // Target roles
+      const rolesRow = document.getElementById('rolesRow');
+      rolesRow.innerHTML = (p.targetRoles || []).map(r =>
+        `<button class="role-btn" onclick="setQuery('${r.replace(/'/g,"\\'")}')">` + r + `</button>`
+      ).join('');
+
+      // Portals grid
+      renderPortals();
+
+      // Highlights
+      if (p.keyAchievements && p.keyAchievements.length > 0) {
+        document.getElementById('highlightsList').innerHTML = p.keyAchievements.map(a => `<li>${a}</li>`).join('');
+        document.getElementById('highlightsBox').style.display = 'block';
+      } else {
+        document.getElementById('highlightsBox').style.display = 'none';
+      }
+
+      updateOpenAllBtn();
+      showStage('results');
+    }
+
+    function renderPortals() {
+      const q = document.getElementById('searchQuery')?.value || profile?.primarySearchQuery || '';
+      const loc = document.getElementById('locationInput')?.value || '';
+      const exp = profile?.yearsOfExperience || 0;
+      const grid = document.getElementById('portalsGrid');
+      grid.innerHTML = JOB_PORTALS.map(portal => {
+        const active = selectedPortals.has(portal.name);
+        const url = portal.buildUrl(q, loc, exp);
+        return `
+          <div class="portal-card ${active ? 'active' : ''}" onclick="togglePortal('${portal.name}')">
+            <div class="portal-top">
+              <span class="emoji">${portal.icon}</span>
+              <span class="portal-name">${portal.name}</span>
+              ${active ? '<span class="portal-check">✓</span>' : ''}
+            </div>
+            <div class="portal-desc">${portal.description}</div>
+            <a class="portal-link" href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Open →</a>
+          </div>`;
+      }).join('');
+    }
+
+    function updatePortalLinks() { renderPortals(); }
+
+    function togglePortal(name) {
+      if (selectedPortals.has(name)) selectedPortals.delete(name);
+      else selectedPortals.add(name);
+      renderPortals();
+      updateOpenAllBtn();
+    }
+
+    function updateOpenAllBtn() {
+      document.getElementById('openAllBtn').textContent = `🚀 Open ${selectedPortals.size} Portals Simultaneously`;
+    }
+
+    function setQuery(role) {
+      document.getElementById('searchQuery').value = role;
+      updatePortalLinks();
+    }
+
+    function openAll() {
+      const q = document.getElementById('searchQuery').value;
+      const loc = document.getElementById('locationInput').value;
+      const exp = profile?.yearsOfExperience || 0;
+      let i = 0;
+      JOB_PORTALS.forEach(portal => {
+        if (selectedPortals.has(portal.name)) {
+          setTimeout(() => window.open(portal.buildUrl(q, loc, exp), '_blank'), i * 300);
+          i++;
+        }
+      });
+    }
+
+    function resetApp() {
+      profile = null;
+      selectedPortals = new Set(JOB_PORTALS.map(p => p.name));
+      currentStep = 0;
+      document.getElementById('fileInput').value = '';
+      hideError();
+      showStage('upload');
+    }
+  </script>
+</body>
+</html>

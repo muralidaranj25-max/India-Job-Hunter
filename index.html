@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>India Job Hunter — Find Jobs on All Portals Instantly</title>
+  <meta name="description" content="Upload your resume once. AI matches your skills and searches Naukri, LinkedIn, Indeed, Monster, Shine and 7 more Indian job portals simultaneously." />
+  <meta property="og:title" content="India Job Hunter — Find Jobs on All Portals Instantly" />
+  <meta property="og:description" content="Upload your resume. Claude AI extracts your skills and fires off searches on 12 top Indian job portals at once." />
+  <meta property="og:type" content="website" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Syne', sans-serif;
+      background: #0a0a14;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a14; }
+    ::-webkit-scrollbar-thumb { background: #6c5ce7; border-radius: 3px; }
+
+    /* ---- ANIMATIONS ---- */
+    @keyframes fadeUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+    @keyframes pulse-ring { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(108,92,231,0.5); } 70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(108,92,231,0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(108,92,231,0); } }
+    @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+    @keyframes counter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .fade-up { animation: fadeUp 0.7s ease forwards; }
+    .fade-up-2 { animation: fadeUp 0.7s 0.15s ease both; }
+    .fade-up-3 { animation: fadeUp 0.7s 0.3s ease both; }
+    .fade-up-4 { animation: fadeUp 0.7s 0.45s ease both; }
+
+    /* ---- NAV ---- */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 5%;
+      background: rgba(10,10,20,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-logo { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+    .nav-logo span { color: #a855f7; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta {
+      background: linear-gradient(135deg, #6c5ce7, #a855f7);
+      color: #fff; border: none; padding: 10px 22px;
+      border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-decoration: none; font-family: 'Syne', sans-serif;
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,92,231,0.4); }
+    @media(max-width:600px) { .nav-links { display: none; } }
+
+    /* ---- HERO ---- */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 120px 20px 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(108,92,231,0.18) 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 40% at 80% 80%, rgba(168,85,247,0.1) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .hero > * { position: relative; z-index: 1; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(108,92,231,0.15); border: 1px solid rgba(108,92,231,0.4);
+      border-radius: 50px; padding: 6px 16px; font-size: 12px;
+      font-family: 'DM Mono', monospace; color: #c4b5fd;
+      margin-bottom: 28px; letter-spacing: 1px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 7vw, 80px); font-weight: 800;
+      line-height: 1.05; margin-bottom: 24px;
+      background: linear-gradient(135deg, #ffffff 40%, #a855f7 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: clamp(15px, 2vw, 19px); color: rgba(255,255,255,0.55);
+      max-width: 580px; line-height: 1.7; margin-bottom: 40px;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 60px; }
+    .btn-hero {
+      background: linear-gradient(135deg, #6c5ce7, #a855f7);
+      color: #fff; border: none; padding: 16px 36px;
+      border-radius: 14px; font-size: 16px; font-weight: 700;
+      cursor: pointer; text-decoration: none; font-family: 'Syne', sans-serif;
+      transition: all 0.2s; animation: pulse-ring 2.5s infinite;
+    }
+    .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(108,92,231,0.5); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.15); padding: 16px 36px;
+      border-radius: 14px; font-size: 16px; font-weight: 600;
+      cursor: pointer; text-decoration: none; font-family: 'Syne', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    /* Stats row */
+    .stats-row {
+      display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;
+      padding: 28px 40px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 28px; font-weight: 800; color: #d8b4fe; }
+    .stat-label { font-size: 12px; color: rgba(255,255,255,0.4); font-family: 'DM Mono', monospace; letter-spacing: 1px; margin-top: 4px; }
+
+    /* ---- PORTALS TICKER ---- */
+    .ticker-wrap { overflow: hidden; padding: 20px 0; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(255,255,255,0.02); }
+    .ticker { display: flex; gap: 40px; animation: ticker 20s linear infinite; width: max-content; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .ticker-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,0.4); white-space: nowrap; font-family: 'DM Mono', monospace; }
+    .ticker-item span { font-size: 18px; }
+
+    /* ---- SECTIONS ---- */
+    section { padding: 100px 5%; }
+    .section-label { font-size: 11px; letter-spacing: 4px; color: #a855f7; font-family: 'DM Mono', monospace; margin-bottom: 14px; text-align: center; }
+    .section-title { font-size: clamp(28px, 4vw, 46px); font-weight: 800; text-align: center; margin-bottom: 16px; line-height: 1.15; }
+    .section-sub { font-size: 16px; color: rgba(255,255,255,0.45); text-align: center; max-width: 540px; margin: 0 auto 60px; line-height: 1.7; }
+
+    /* ---- HOW IT WORKS ---- */
+    #how { background: rgba(255,255,255,0.01); }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto; }
+    .step-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 32px 24px; position: relative; overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .step-card:hover { border-color: rgba(108,92,231,0.4); transform: translateY(-4px); }
+    .step-num {
+      font-size: 48px; font-weight: 800; color: rgba(108,92,231,0.15);
+      font-family: 'DM Mono', monospace; position: absolute; top: 16px; right: 20px; line-height: 1;
+    }
+    .step-icon { font-size: 32px; margin-bottom: 16px; }
+    .step-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .step-desc { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+    /* ---- FEATURES ---- */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; max-width: 1000px; margin: 0 auto; }
+    .feature-card {
+      background: linear-gradient(135deg, rgba(108,92,231,0.08), rgba(168,85,247,0.04));
+      border: 1px solid rgba(108,92,231,0.2);
+      border-radius: 18px; padding: 28px 24px;
+      transition: all 0.3s;
+    }
+    .feature-card:hover { border-color: rgba(108,92,231,0.5); transform: translateY(-3px); }
+    .feature-icon { font-size: 28px; margin-bottom: 14px; }
+    .feature-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .feature-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.65; }
+
+    /* ---- PORTALS ---- */
+    #portals { background: rgba(108,92,231,0.03); }
+    .portals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; max-width: 900px; margin: 0 auto; }
+    .portal-pill {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px 14px;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s;
+    }
+    .portal-pill:hover { background: rgba(108,92,231,0.12); border-color: rgba(108,92,231,0.35); }
+    .portal-pill .emoji { font-size: 22px; flex-shrink: 0; }
+    .portal-pill .name { font-size: 13px; font-weight: 700; }
+    .portal-pill .tag { font-size: 10px; color: rgba(255,255,255,0.35); font-family: 'DM Mono', monospace; }
+
+    /* ---- FAQ ---- */
+    .faq-list { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; overflow: hidden;
+    }
+    .faq-q {
+      padding: 20px 24px; font-size: 15px; font-weight: 600;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.2s;
+    }
+    .faq-q:hover { background: rgba(255,255,255,0.04); }
+    .faq-q .arrow { color: #a855f7; font-size: 18px; transition: transform 0.3s; flex-shrink: 0; margin-left: 12px; }
+    .faq-a {
+      max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s ease;
+      font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.7;
+      padding: 0 24px;
+    }
+    .faq-item.open .faq-a { max-height: 300px; padding: 0 24px 20px; }
+    .faq-item.open .arrow { transform: rotate(45deg); }
+
+    /* ---- PRIVACY ---- */
+    #privacy { background: rgba(0,200,100,0.03); border-top: 1px solid rgba(0,200,100,0.1); }
+    .privacy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; max-width: 800px; margin: 0 auto; }
+    .privacy-card {
+      background: rgba(0,200,100,0.05); border: 1px solid rgba(0,200,100,0.15);
+      border-radius: 16px; padding: 24px 20px; text-align: center;
+    }
+    .privacy-card .icon { font-size: 28px; margin-bottom: 12px; }
+    .privacy-card .title { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #86efac; }
+    .privacy-card .desc { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.6; }
+
+    /* ---- CTA BANNER ---- */
+    .cta-banner {
+      background: linear-gradient(135deg, #6c5ce7 0%, #a855f7 50%, #ec4899 100%);
+      border-radius: 24px; padding: 60px 40px; text-align: center;
+      max-width: 800px; margin: 0 auto; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .cta-banner h2 { font-size: clamp(24px, 4vw, 40px); font-weight: 800; margin-bottom: 14px; position: relative; }
+    .cta-banner p { font-size: 16px; opacity: 0.8; margin-bottom: 32px; position: relative; }
+    .btn-cta-white {
+      background: #fff; color: #6c5ce7; border: none;
+      padding: 16px 40px; border-radius: 14px; font-size: 16px; font-weight: 700;
+      cursor: pointer; text-decoration: none; font-family: 'Syne', sans-serif;
+      transition: all 0.2s; position: relative;
+    }
+    .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+    /* ---- FOOTER ---- */
+    footer {
+      text-align: center; padding: 40px 5%;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-family: 'DM Mono', monospace;
+    }
+    .footer-badge {
+      display: inline-flex; align-items: center; gap: 16px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(108,92,231,0.25);
+      border-radius: 50px; padding: 12px 28px; margin-bottom: 12px;
+    }
+    .footer-badge span { font-size: 12px; color: rgba(255,255,255,0.4); }
+    .footer-badge .name { color: #d8b4fe; font-weight: 600; }
+    .footer-badge .divider { color: rgba(255,255,255,0.15); }
+    .footer-copy { font-size: 11px; color: rgba(255,255,255,0.18); letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">🇮🇳 India <span>Job Hunter</span></div>
+    <div class="nav-links">
+      <a href="#how">How it Works</a>
+      <a href="#portals">Portals</a>
+      <a href="#faq">FAQ</a>
+      <a href="#privacy">Privacy</a>
+    </div>
+    <a href="app.html" class="nav-cta">Launch App →</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-badge fade-up">🚀 &nbsp; AI-POWERED · FREE TO USE · INDIA-FIRST</div>
+    <h1 class="fade-up-2">Upload Resume.<br>Search Every<br>Job Portal. Instantly.</h1>
+    <p class="fade-up-3">Stop wasting hours copying your details across job sites. Upload your resume once — Claude AI reads your skills, experience and best-fit roles, then searches <strong style="color:#d8b4fe">12 top Indian job portals</strong> at the same time.</p>
+    <div class="hero-btns fade-up-4">
+      <a href="app.html" class="btn-hero">🎯 Scan My Resume Now</a>
+      <a href="#how" class="btn-ghost">See How It Works</a>
+    </div>
+    <div class="stats-row fade-up-4">
+      <div class="stat"><div class="stat-num">12</div><div class="stat-label">JOB PORTALS</div></div>
+      <div class="stat"><div class="stat-num">&lt;30s</div><div class="stat-label">SCAN TIME</div></div>
+      <div class="stat"><div class="stat-num">3</div><div class="stat-label">FILE FORMATS</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">FREE</div></div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <div class="ticker-item"><span>🔵</span> Naukri</div>
+      <div class="ticker-item"><span>💼</span> LinkedIn</div>
+      <div class="ticker-item"><span>🔍</span> Indeed India</div>
+      <div class="ticker-item"><span>👾</span> Monster India</div>
+      <div class="ticker-item"><span>✨</span> Shine.com</div>
+      <div class="ticker-item"><span>⏰</span> TimesJobs</div>
+      <div class="ticker-item"><span>🌱</span> Freshersworld</div>
+      <div class="ticker-item"><span>🎓</span> Internshala</div>
+      <div class="ticker-item"><span>🔮</span> Glassdoor</div>
+      <div class="ticker-item"><span>💻</span> Hirist</div>
+      <div class="ticker-item"><span>⚡</span> Instahyre</div>
+      <div class="ticker-item"><span>🎯</span> Cutshort</div>
+      <!-- Duplicate for seamless loop -->
+      <div class="ticker-item"><span>🔵</span> Naukri</div>
+      <div class="ticker-item"><span>💼</span> LinkedIn</div>
+      <div class="ticker-item"><span>🔍</span> Indeed India</div>
+      <div class="ticker-item"><span>👾</span> Monster India</div>
+      <div class="ticker-item"><span>✨</span> Shine.com</div>
+      <div class="ticker-item"><span>⏰</span> TimesJobs</div>
+      <div class="ticker-item"><span>🌱</span> Freshersworld</div>
+      <div class="ticker-item"><span>🎓</span> Internshala</div>
+      <div class="ticker-item"><span>🔮</span> Glassdoor</div>
+      <div class="ticker-item"><span>💻</span> Hirist</div>
+      <div class="ticker-item"><span>⚡</span> Instahyre</div>
+      <div class="ticker-item"><span>🎯</span> Cutshort</div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="section-label">THE PROCESS</div>
+    <h2 class="section-title">Three Steps to<br>Every Job in India</h2>
+    <p class="section-sub">No account needed. No forms to fill. Just your resume and 30 seconds.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">📄</div>
+        <div class="step-title">Upload Your Resume</div>
+        <div class="step-desc">Drop a PDF, Word document (.doc/.docx), or even a photo of your resume. We handle all formats.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🤖</div>
+        <div class="step-title">AI Reads & Understands</div>
+        <div class="step-desc">Claude AI extracts your skills, experience, target roles and preferred location automatically — no manual input.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">🚀</div>
+        <div class="step-title">12 Portals Open Instantly</div>
+        <div class="step-desc">All major Indian job portals open in separate tabs with your personalised query — ready to browse and apply.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">🎯</div>
+        <div class="step-title">Refine & Customise</div>
+        <div class="step-desc">Edit the search query, change location, click suggested roles, and toggle which portals to include before launching.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section-label">FEATURES</div>
+    <h2 class="section-title">Built for Serious<br>Job Seekers</h2>
+    <p class="section-sub">Every feature designed to save you time and get you in front of more opportunities.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">AI Skill Extraction</div>
+        <div class="feature-desc">Claude AI reads your resume like a recruiter — identifying key skills, years of experience, seniority level, and the most relevant job titles for you.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📁</div>
+        <div class="feature-title">Any Resume Format</div>
+        <div class="feature-desc">Upload PDF, Word (.doc / .docx), PNG, JPG, or WEBP. Even a photo of a printed resume works. No reformatting needed.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">12 Portals in One Click</div>
+        <div class="feature-desc">Opens Naukri, LinkedIn, Indeed, Monster, Shine, TimesJobs, Freshersworld, Internshala, Glassdoor, Hirist, Instahyre and Cutshort simultaneously.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📍</div>
+        <div class="feature-title">Location Aware</div>
+        <div class="feature-desc">AI detects your preferred city from your resume and tailors searches. Change to Bangalore, Mumbai, Delhi, Remote or any city before searching.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎛️</div>
+        <div class="feature-title">Full Control</div>
+        <div class="feature-desc">Edit the search query, click suggested role titles, and toggle individual portals on or off. You're always in control of what gets searched.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Privacy First</div>
+        <div class="feature-desc">Your resume is never stored on our servers. It is processed in real-time and discarded immediately. Nothing is saved. Ever.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTALS -->
+  <section id="portals">
+    <div class="section-label">COVERAGE</div>
+    <h2 class="section-title">Every Major Indian<br>Job Portal. Covered.</h2>
+    <p class="section-sub">We search where India's best jobs are posted — from mass-market portals to niche tech platforms.</p>
+    <div class="portals-grid">
+      <div class="portal-pill"><span class="emoji">🔵</span><div><div class="name">Naukri</div><div class="tag">India's #1</div></div></div>
+      <div class="portal-pill"><span class="emoji">💼</span><div><div class="name">LinkedIn</div><div class="tag">Professional</div></div></div>
+      <div class="portal-pill"><span class="emoji">🔍</span><div><div class="name">Indeed India</div><div class="tag">Global reach</div></div></div>
+      <div class="portal-pill"><span class="emoji">👾</span><div><div class="name">Monster India</div><div class="tag">Diverse roles</div></div></div>
+      <div class="portal-pill"><span class="emoji">✨</span><div><div class="name">Shine.com</div><div class="tag">HT Media</div></div></div>
+      <div class="portal-pill"><span class="emoji">⏰</span><div><div class="name">TimesJobs</div><div class="tag">TOI Group</div></div></div>
+      <div class="portal-pill"><span class="emoji">🌱</span><div><div class="name">Freshersworld</div><div class="tag">Entry level</div></div></div>
+      <div class="portal-pill"><span class="emoji">🎓</span><div><div class="name">Internshala</div><div class="tag">Jobs + Intern</div></div></div>
+      <div class="portal-pill"><span class="emoji">🔮</span><div><div class="name">Glassdoor</div><div class="tag">+ Reviews</div></div></div>
+      <div class="portal-pill"><span class="emoji">💻</span><div><div class="name">Hirist</div><div class="tag">Top tech</div></div></div>
+      <div class="portal-pill"><span class="emoji">⚡</span><div><div class="name">Instahyre</div><div class="tag">AI matched</div></div></div>
+      <div class="portal-pill"><span class="emoji">🎯</span><div><div class="name">Cutshort</div><div class="tag">Startups</div></div></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">Common Questions</h2>
+    <p class="section-sub">Everything you need to know before getting started.</p>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is India Job Hunter free to use? <span class="arrow">+</span></div>
+        <div class="faq-a">Yes, completely free. There are no hidden charges, no premium plans, and no sign-up required. Just upload your resume and start searching.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is my resume data safe? <span class="arrow">+</span></div>
+        <div class="faq-a">Absolutely. Your resume is sent directly to Claude AI for analysis and is never stored on any server. The moment analysis is complete, your data is discarded. We do not collect, store, or share any personal information.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Which file formats are supported? <span class="arrow">+</span></div>
+        <div class="faq-a">We support PDF, Word documents (.doc and .docx), and image files (PNG, JPG, WEBP). Even a photograph of a printed resume works — Claude AI can read it.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Does it work for freshers? <span class="arrow">+</span></div>
+        <div class="faq-a">Yes. The AI detects whether you are a fresher or experienced professional and adjusts the job search parameters accordingly. Freshersworld and Internshala are included specifically for students and recent graduates.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Do I need to create an account? <span class="arrow">+</span></div>
+        <div class="faq-a">No account, no sign-up, no email required. Open the app, upload your resume, and you're searching in under 30 seconds.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Can I edit the search query before launching? <span class="arrow">+</span></div>
+        <div class="faq-a">Yes. After AI analysis, you can edit the search query, change your preferred location, click any suggested role title to use it as the query, and toggle individual portals on or off — all before opening the portals.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Why do all portals open in new tabs? <span class="arrow">+</span></div>
+        <div class="faq-a">Each job portal requires you to be on their site to view and apply for jobs. Opening them in separate tabs lets you review results on each platform independently without losing your place on any of them.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section id="privacy">
+    <div class="section-label">YOUR DATA</div>
+    <h2 class="section-title">Privacy Built In,<br>Not Bolted On</h2>
+    <p class="section-sub">We designed this tool with your privacy as the foundation, not an afterthought.</p>
+    <div class="privacy-grid">
+      <div class="privacy-card">
+        <div class="icon">🚫</div>
+        <div class="title">No Storage</div>
+        <div class="desc">Your resume and personal details are never saved to any database or file system.</div>
+      </div>
+      <div class="privacy-card">
+        <div class="icon">🔐</div>
+        <div class="title">No Tracking</div>
+        <div class="desc">No cookies, no analytics trackers, no fingerprinting. Your activity stays private.</div>
+      </div>
+      <div class="privacy-card">
+        <div class="icon">🤝</div>
+        <div class="title">No Data Sharing</div>
+        <div class="desc">Your information is never shared with third parties, advertisers, or job portals.</div>
+      </div>
+      <div class="privacy-card">
+        <div class="icon">⚡</div>
+        <div class="title">Processed &amp; Discarded</div>
+        <div class="desc">Resume data is processed in real-time by Claude AI and immediately discarded after analysis.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section style="padding: 60px 5%;">
+    <div class="cta-banner">
+      <h2>Your Next Job is One Upload Away</h2>
+      <p>Join thousands of Indian job seekers who search smarter, not harder.</p>
+      <a href="app.html" class="btn-cta-white">🎯 Scan My Resume — It's Free</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-badge">
+      <span>Designed &amp; Developed by <span class="name">Muralidharan J</span></span>
+      <span class="divider">|</span>
+      <span>Crafted with Passion &amp; Precision</span>
+    </div>
+    <div class="footer-copy">POWERED BY CLAUDE AI &nbsp;·&nbsp; 12 INDIAN JOB PORTALS &nbsp;·&nbsp; © 2025 &nbsp;·&nbsp; ALL RIGHTS RESERVED</div>
+  </footer>
+
+  <script>
+    function toggleFaq(el) {
+      const item = el.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // Animate stats counter on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.style.animation = 'counter 0.5s ease forwards';
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.stat-num').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

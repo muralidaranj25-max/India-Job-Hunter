@@ -1,0 +1,17 @@
+{
+  "name": "india-job-hunter",
+  "version": "1.0.0",
+  "description": "AI-powered resume scanner that searches all major Indian job portals simultaneously",
+  "author": "Muralidharan J",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  }
+}
